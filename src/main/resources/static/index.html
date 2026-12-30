@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalletLedger — GPay Style</title>
+  <link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1a73e8">
+  <style>
+    :root {
+      --bg-outer: #e8edf3;
+      --app-bg: #f8fafe;
+      --surface: #ffffff;
+      --gpay-blue: #1a73e8;
+      --gpay-blue-dark: #1557b0;
+      --gpay-blue-soft: #e8f0fe;
+      --text: #1f1f1f;
+      --muted: #5f6368;
+      --border: #e3e7ed;
+      --green: #137333;
+      --green-bg: #e6f4ea;
+      --red: #c5221f;
+      --red-bg: #fce8e6;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Phone Shell on Desktop */
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--app-bg);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top GPay Hero */
+    .hero {
+      background: linear-gradient(180deg, #e8f0fe 0%, #f8fafe 100%);
+      padding: 18px 20px 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .search-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #dadce0;
+      border-radius: 999px;
+      padding: 9px 14px;
+      box-shadow: 0 1px 4px rgba(60, 64, 67, 0.08);
+      margin-right: 12px;
+    }
+    .search-pill input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 0.9rem;
+      background: transparent;
+      color: var(--text);
+    }
+    .profile-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--gpay-blue);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Balance Banner Card */
+    .balance-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(26, 115, 232, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .balance-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .balance-amount {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 2px 0;
+      color: var(--text);
+    }
+    .balance-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .wallet-chip {
+      background: var(--gpay-blue-soft);
+      color: var(--gpay-blue);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Quick Actions Grid */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 14px 16px 8px;
+    }
+    .action-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      transition: background 0.15s;
+    }
+    .action-btn:hover { background: rgba(26, 115, 232, 0.06); }
+    .action-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--gpay-blue-soft);
+      color: var(--gpay-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+    .action-icon.primary {
+      background: var(--gpay-blue);
+      color: #fff;
+    }
+    .action-label {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #3c4043;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Section Containers */
+    .section {
+      padding: 12px 20px;
+    }
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-link {
+      font-size: 0.78rem;
+      color: var(--gpay-blue);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* People Avatars Row */
+    .people-row {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .person {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      min-width: 58px;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: #fff;
+      background: #1a73e8;
+    }
+    .person-name {
+      font-size: 0.75rem;
+      color: var(--text);
+      max-width: 62px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Activity List */
+    .activity-card {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tx-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .tx-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .tx-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .tx-right {
+      text-align: right;
+    }
+    .tx-amount {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .tx-status {
+      font-size: 0.72rem;
+      color: var(--green);
+      font-weight: 600;
+    }
+    .empty-msg {
+      padding: 22px 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      max-width: 390px;
+      width: calc(100% - 32px);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.25s ease;
+      z-index: 100;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.success { background: #1e293b; color: #fff; }
+    #toast.error { background: var(--red); color: #fff; }
+
+    /* Bottom Sheet Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 14px 20px 26px;
+      animation: slideUp 0.2s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #dadce0;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+    .sheet h3 {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #dadce0;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--gpay-blue); }
+    .key-row { display: flex; gap: 8px; }
+    .btn-pill {
+      width: 100%;
+      background: var(--gpay-blue);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-pill:hover { background: var(--gpay-blue-dark); }
+    .btn-small {
+      background: var(--gpay-blue-soft);
+      color: var(--gpay-blue);
+      border: none;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .raw-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <!-- Hero Header -->
+    <div class="hero">
+      <div class="topbar">
+        <div class="search-pill">
+          <span style="color:#5f6368;">&#128269;</span>
+          <input id="quick-search" type="number" placeholder="Search wallet ID (e.g. 1)" onkeydown="if(event.key==='Enter') lookupFromSearch()">
+        </div>
+        <div class="profile-dot" id="profile-avatar" title="Current Wallet" onclick="openSheet('lookup-sheet')">W</div>
+      </div>
+
+      <div class="balance-card">
+        <div>
+          <div class="balance-label">Wallet Balance</div>
+          <div class="balance-amount" id="hero-balance">&#8377;0.00</div>
+          <div class="balance-sub" id="hero-owner">Tap Check Balance or create a wallet</div>
+        </div>
+        <div class="wallet-chip" id="hero-id">No Wallet</div>
+      </div>
+    </div>
+
+    <!-- Quick Action Icons -->
+    <div class="actions">
+      <button class="action-btn" onclick="openSheet('pay-sheet')">
+        <div class="action-icon primary">&#10148;</div>
+        <span class="action-label">Send<br>Money</span>
+      </button>
+      <button class="action-btn" onclick="openSheet('lookup-sheet')">
+        <div class="action-icon">&#128179;</div>
+        <span class="action-label">Check<br>Balance</span>
+      </button>
+      <button class="action-btn" onclick="openSheet('create-sheet')">
+        <div class="action-icon">&#43;</div>
+        <span class="action-label">New<br>Wallet</span>
+      </button>
+      <button class="action-btn" onclick="openSheet('json-sheet')">
+        <div class="action-icon">{ }</div>
+        <span class="action-label">API<br>DTO</span>
+      </button>
+    </div>
+
+    <!-- People / Quick Wallets -->
+    <div class="section">
+      <div class="section-title">
+        <span>People &amp; Wallets</span>
+        <span class="section-link" onclick="openSheet('create-sheet')">+ Add</span>
+      </div>
+      <div class="people-row" id="people-row">
+        <div class="person" onclick="openSheet('create-sheet')">
+          <div class="avatar" style="background:#e8f0fe;color:#1a73e8;border:1.5px dashed #1a73e8;">+</div>
+          <span class="person-name">New</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="section" style="flex:1;">
+      <div class="section-title">
+        <span>Recent Activity</span>
+        <span class="section-link" id="tx-badge">0 txns</span>
+      </div>
+      <div class="activity-card" id="activity-list">
+        <div class="empty-msg">No transfers yet in this session.<br>Tap <strong>Send Money</strong> above to start.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send Money Sheet -->
+  <div class="overlay" id="pay-sheet" onclick="closeOnBackdrop(event, 'pay-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>Send Money <button class="close-btn" onclick="closeSheet('pay-sheet')">&times;</button></h3>
+      <div class="field">
+        <label>Idempotency Key (prevents double pay)</label>
+        <div class="key-row">
+          <input id="t-key" style="font-family:monospace;font-size:0.82rem;">
+          <button type="button" class="btn-small" onclick="generateKey()">New Key</button>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>From Wallet ID</label>
+          <input id="t-sender" type="number" placeholder="e.g. 1">
+        </div>
+        <div class="field">
+          <label>To Wallet ID</label>
+          <input id="t-receiver" type="number" placeholder="e.g. 2">
+        </div>
+      </div>
+      <div class="field">
+        <label>Amount (&#8377;)</label>
+        <input id="t-amount" type="number" placeholder="e.g. 500">
+      </div>
+      <button class="btn-pill" onclick="transferMoney()">Pay Now</button>
+    </div>
+  </div>
+
+  <!-- Check Balance Sheet -->
+  <div class="overlay" id="lookup-sheet" onclick="closeOnBackdrop(event, 'lookup-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>Check Wallet Balance <button class="close-btn" onclick="closeSheet('lookup-sheet')">&times;</button></h3>
+      <div class="field">
+        <label>Wallet ID</label>
+        <input id="g-id" type="number" placeholder="Enter wallet ID (e.g. 1)">
+      </div>
+      <button class="btn-pill" onclick="getWallet()">Fetch Balance</button>
+    </div>
+  </div>
+
+  <!-- Create Wallet Sheet -->
+  <div class="overlay" id="create-sheet" onclick="closeOnBackdrop(event, 'create-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>Create New Wallet <button class="close-btn" onclick="closeSheet('create-sheet')">&times;</button></h3>
+      <div class="field">
+        <label>Full Name</label>
+        <input id="c-name" placeholder="e.g. Aarav Sharma">
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input id="c-email" type="email" placeholder="aarav@example.com">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Password</label>
+          <input id="c-pass" type="password" placeholder="Min 6 chars">
+        </div>
+        <div class="field">
+          <label>Opening Balance (&#8377;)</label>
+          <input id="c-bal" type="number" placeholder="5000">
+        </div>
+      </div>
+      <button class="btn-pill" onclick="createUser()">Create Wallet</button>
+    </div>
+  </div>
+
+  <!-- Raw DTO Inspector Sheet -->
+  <div class="overlay" id="json-sheet" onclick="closeOnBackdrop(event, 'json-sheet')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>Last API Response (DTO) <button class="close-btn" onclick="closeSheet('json-sheet')">&times;</button></h3>
+      <pre class="raw-box" id="raw-json">{ "info": "No API call made yet." }</pre>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const rawJson = document.getElementById('raw-json');
+    const savedWallets = new Map();
+    const transfers = [];
+    const avatarColors = ['#1a73e8', '#188038', '#e37400', '#a142f4', '#d93025', '#007b83'];
+
+    function openSheet(id) { document.getElementById(id).classList.add('open'); }
+    function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeSheet(id); }
+
+    let toastTimer;
+    function showToast(type, msg) {
+      const t = document.getElementById('toast');
+      t.className = `show ${type}`;
+      t.textContent = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.className = '', 3200);
+    }
+
+    function generateKey() {
+      const k = crypto.randomUUID ? crypto.randomUUID().slice(0, 12) : Date.now();
+      document.getElementById('t-key').value = `tx-${k}`;
+    }
+
+    function formatINR(val) {
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency', currency: 'INR', minimumFractionDigits: 2
+      }).format(Number(val || 0));
+    }
+
+    function extractError(data, status) {
+      if (data.message) return data.message;
+      if (data.error) return data.error;
+      if (typeof data === 'object' && Object.keys(data).length) return Object.values(data).join(' | ');
+      return `Error HTTP ${status}`;
+    }
+
+    function setActiveWallet(w) {
+      document.getElementById('hero-balance').textContent = formatINR(w.balance);
+      document.getElementById('hero-owner').textContent = `${w.fullName} • ${w.email}`;
+      document.getElementById('hero-id').textContent = `ID #${w.id}`;
+      document.getElementById('profile-avatar').textContent = (w.fullName || 'W')[0].toUpperCase();
+      document.getElementById('t-sender').value = w.id;
+
+      savedWallets.set(w.id, w);
+      renderPeople();
+    }
+
+    function renderPeople() {
+      const row = document.getElementById('people-row');
+      let html = '';
+      savedWallets.forEach((w, id) => {
+        const color = avatarColors[id % avatarColors.length];
+        const initials = (w.fullName || 'U').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        html += `
+          <div class="person" onclick="quickPayTo(${w.id})">
+            <div class="avatar" style="background:${color};">${initials}</div>
+            <span class="person-name">${w.fullName.split(' ')[0]}</span>
+          </div>`;
+      });
+      html += `
+        <div class="person" onclick="openSheet('create-sheet')">
+          <div class="avatar" style="background:#e8f0fe;color:#1a73e8;border:1.5px dashed #1a73e8;">+</div>
+          <span class="person-name">New</span>
+        </div>`;
+      row.innerHTML = html;
+    }
+
+    function quickPayTo(walletId) {
+      document.getElementById('t-receiver').value = walletId;
+      openSheet('pay-sheet');
+    }
+
+    function renderActivity() {
+      document.getElementById('tx-badge').textContent = `${transfers.length} txn${transfers.length === 1 ? '' : 's'}`;
+      if (!transfers.length) return;
+      document.getElementById('activity-list').innerHTML = transfers.map(tx => `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-circle">&#8644;</div>
+            <div>
+              <div class="tx-title">Wallet #${tx.senderWalletId} &rarr; #${tx.receiverWalletId}</div>
+              <div class="tx-sub">${tx.idempotencyKey}</div>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">${formatINR(tx.amount)}</div>
+            <div class="tx-status">${tx.status}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function lookupFromSearch() {
+      const val = document.getElementById('quick-search').value;
+      if (!val) return;
+      document.getElementById('g-id').value = val;
+      getWallet();
+    }
+
+    async function createUser() {
+      const res = await fetch('/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: document.getElementById('c-name').value.trim(),
+          email: document.getElementById('c-email').value.trim(),
+          password: document.getElementById('c-pass').value,
+          initialBalance: Number(document.getElementById('c-bal').value || 0)
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      rawJson.textContent = `HTTP ${res.status}\n` + JSON.stringify(data, null, 2);
+
+      if (res.ok) {
+        setActiveWallet(data);
+        closeSheet('create-sheet');
+        showToast('success', `Created Wallet #${data.id} for ${data.fullName}`);
+      } else {
+        showToast('error', extractError(data, res.status));
+      }
+    }
+
+    async function getWallet() {
+      const id = document.getElementById('g-id').value;
+      if (!id) return showToast('error', 'Enter a Wallet ID first.');
+      const res = await fetch(`/wallets/${id}`);
+      const data = await res.json().catch(() => ({}));
+      rawJson.textContent = `HTTP ${res.status}\n` + JSON.stringify(data, null, 2);
+
+      if (res.ok) {
+        setActiveWallet(data);
+        closeSheet('lookup-sheet');
+        showToast('success', `Loaded Wallet #${data.id} • ${formatINR(data.balance)}`);
+      } else {
+        showToast('error', extractError(data, res.status));
+      }
+    }
+
+    async function transferMoney() {
+      const res = await fetch('/transfers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idempotencyKey: document.getElementById('t-key').value.trim(),
+          senderWalletId: Number(document.getElementById('t-sender').value),
+          receiverWalletId: Number(document.getElementById('t-receiver').value),
+          amount: Number(document.getElementById('t-amount').value)
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      rawJson.textContent = `HTTP ${res.status}\n` + JSON.stringify(data, null, 2);
+
+      if (res.ok) {
+        transfers.unshift(data);
+        renderActivity();
+        closeSheet('pay-sheet');
+        showToast('success', `Paid ${formatINR(data.amount)} (Tx #${data.id})`);
+        // Refresh sender balance automatically
+        if (data.senderWalletId) {
+          document.getElementById('g-id').value = data.senderWalletId;
+          getWallet();
+        }
+      } else {
+        showToast('error', extractError(data, res.status));
+      }
+    }
+
+    generateKey();
+  </script>
+</body>
+</html>
